@@ -1,0 +1,15 @@
+# Build output
+*.zip
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Never commit a client's credentials or exported data
+*.key
+.env
+secrets.*
+client-data/
