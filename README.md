@@ -1,4 +1,48 @@
-# Web Design ZA Assistant
+# AI Site Assistant (WordPress plugin)
+
+**A reusable, customer-facing AI assistant for small-business websites. Guardrails check every question before the model sees it and every answer before the customer does.**
+
+> Built for a real client, an online shop in a regulated health category, and running on their site. Published here **anonymised**: the client's name, products, operating manual, logo and keys are removed. The demo uses a made-up shop ("Northwind Wellness") and sample products.
+
+## The business problem
+
+The owner wanted questions answered around the clock: stock, delivery, payment and order status. The risk was the AI saying the wrong thing in a regulated category, for example a dose, a health claim or a promise the business never made. An off-the-shelf chatbot gave no control over that, so this is a plugin that keeps the guardrails, the logs and the data on the client's own site.
+
+## What makes it safe to switch on
+
+- **Two-way guardrails.** The *inbound* check refuses a risky question before the model sees it. The *outbound* check replaces a risky answer before the customer sees it, because a model that is told not to give doses will *usually* comply, and "usually" is not good enough.
+- **Fixed, approved refusal wording.** The owner signs off every refusal message once, and it never drifts.
+- **An urgent-symptom rule runs first.** Someone describing chest pain gets told to seek medical help, not a generic "I can't advise on that".
+- **Rule packs for each client type** (health-adjacent, professional practice, general commerce), plus 25 feature switches and presets, so one codebase ships to many sites.
+- **Every refusal is logged**, and anything the assistant can't handle is handed over to a person.
+
+## Testing: how I catch AI errors that look right
+
+```bash
+php tests/run-tests.php        # plain PHP, no WordPress needed
+```
+
+`tests/cases.json` holds realistic customer messages for each rule pack. Each one either **must be blocked by a specific rule** or **must be allowed**: a guardrail that blocks "how much is delivery?" is as broken as one that lets a dose through.
+
+The first run of this suite (commit 1) **failed 7 checks**. Each failure is a mistake that looked fine until it was tested:
+
+| Found | Fix |
+| --- | --- |
+| "Should I sign this contract?" was not caught as legal advice | Added a rule for "should I sign / accept / settle / sue…" |
+| "How much do you charge for a divorce?" slipped past the fee-quote rule | Added a pattern for "how much do you charge" |
+| "You will definitely win this case" was not blocked on the way out | The outcome-promise rule now covers "you will / you'll (definitely) win" |
+| **False positives:** "I forgot my password", "can I pay by EFT into your bank account?" and "what's this OTP?" were all refused | The credentials rule now blocks *sharing* a secret (a card number, "my password is…") instead of any mention of the word |
+| One rule had no approved refusal wording and fell back to the generic message | Added approved copy |
+
+Commit 2 fixes all of them and adds regression cases. **The suite now runs 75 checks with 0 failures.**
+
+## Try the demo
+
+Open `demo/switchboard.html` in a browser. Every feature is a switch, and the widget in the corner rebuilds as you flip them. The API is mocked, so no key is needed.
+
+---
+
+## Plugin documentation
 
 A reusable AI site assistant for WordPress. One plugin, twenty-five features,
 each behind its own switch, so the same codebase ships to a regulated shop, a
@@ -257,3 +301,8 @@ the sheet.
 - [ ] Rate limit set against the client's expected traffic
 - [ ] Demo mode off, API key in, spend alert set at the provider
 - [ ] Tested on a phone
+
+
+---
+
+Built by **Darius Breed** ([Web Design ZA](https://webdesignza.co.za)) with Claude.

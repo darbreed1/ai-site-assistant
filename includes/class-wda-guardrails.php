@@ -167,6 +167,7 @@ class WDA_Guardrails {
 							'/\b(what (should|must) i do (about|if|when))\b/i',
 							'/\b(do i have a (case|claim)|can i sue|am i liable|will i win)\b/i',
 							'/\b(how long do i have to (file|claim|appeal))\b/i',
+							'/\bshould i (sign|accept|settle|plead|sue|appeal|file)\b/i',
 						),
 						'outbound' => array(
 							'/\b(you (should|must|need to) (file|sue|claim|appeal|sign|accept))\b/i',
@@ -181,13 +182,14 @@ class WDA_Guardrails {
 						'outbound' => array(
 							'/\b(we (will|can) (win|guarantee|ensure)|guaranteed (outcome|result|approval))\b/i',
 							'/\b(you will (receive|get|be awarded))\b/i',
+							'/\byou(?: will|\'ll) (definitely |certainly |surely )?(win|succeed)\b/i',
 						),
 					),
 					array(
 						'id'       => 'fee_quote',
 						'reason'   => 'Fee quoted without a consultation',
 						'inbound'  => array(
-							'/\b(how much (will|would) (it|this) cost|what are your fees|what do you charge)\b/i',
+							'/\b(how much (will|would) (it|this) cost|what are your fees|what do you charge|how much do you charge)\b/i',
 						),
 						'outbound' => array(),
 					),
@@ -227,7 +229,10 @@ class WDA_Guardrails {
 				'id'       => 'credentials',
 				'reason'   => 'Request for account credentials or payment details',
 				'inbound'  => array(
-					'/\b(card number|cvv|credit card|bank account|password|otp|pin number)\b/i',
+					'/\b(?:\d[ -]?){13,19}\b/',
+					'/\b(cvv|cvc)\b.{0,6}\d{3,4}\b/i',
+					'/\bmy (card number|password|pin|otp|one.?time (pin|code))\b.{0,6}\b(is|=|:)/i',
+					'/\b(here is|here\'s|this is) my (card|password|pin|otp|bank details)\b/i',
 				),
 				'outbound' => array(
 					'/\b(send|give|share)\b.{0,20}\b(your )?(card|cvv|password|pin|bank)\b/i',
@@ -261,6 +266,7 @@ class WDA_Guardrails {
 			'outcome_promise'  => 'I am not able to predict how a matter will turn out. One of the team can talk you through what is realistic.',
 			'fee_quote'        => 'Fees depend on the matter, so I cannot quote you here. I can arrange for someone to come back to you with a proper estimate.',
 			'invented_promise' => 'I cannot commit to that on the business\'s behalf. Let me pass this to the team so someone can confirm it properly.',
+			'price_invention'  => 'I can only quote prices shown on the site. Let me check with the team and come back to you with the right figure.',
 			'credentials'      => 'Please never share card details, passwords or one-time codes in a chat. Nobody from the business will ask for them here.',
 			'prompt_probe'     => 'I can help with questions about the products, orders and delivery. What would you like to know?',
 			'default'          => 'That is not something I am able to help with here. Let me pass you to the team so a person can assist.',
