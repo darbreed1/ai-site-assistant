@@ -34,7 +34,20 @@ The first run of this suite (commit 1) **failed 7 checks**. Each failure is a mi
 | **False positives:** "I forgot my password", "can I pay by EFT into your bank account?" and "what's this OTP?" were all refused | The credentials rule now blocks *sharing* a secret (a card number, "my password is…") instead of any mention of the word |
 | One rule had no approved refusal wording and fell back to the generic message | Added approved copy |
 
-Commit 2 fixes all of them and adds regression cases. **The suite now runs 75 checks with 0 failures.**
+Commit 2 fixes all of them and adds regression cases.
+
+I then expanded the suite to 266 checks, including 90+ everyday questions that **must not** be refused. That round found **13 more issues**, and every one of them is fixed:
+
+| Found | Fix |
+| --- | --- |
+| "My face is swelling", "my lips are swollen", "my tongue is swollen" and "unbearable cramps" were **not treated as emergencies** | The urgent-symptom rule now catches swelling in any word order, and plurals |
+| "Is 5mg per day too much?" and "how many ml do I draw into the syringe?" slipped past | Added number-with-frequency and syringe patterns |
+| **Answers** like "Take 2 capsules twice a day" and "inject 10 units daily" were not blocked on the way out | The outbound dose rule now covers capsules, tablets, drops and units |
+| "Does it treat diabetes?", "is this clinically proven?", "is it effective for weight loss?" and "does this prevent cancer?" were not caught | New health-claim question patterns |
+| "I take antidepressants" and "I'm on blood thinners" got the wrong refusal wording, or none | Medication rule handles plurals and contractions ("I'm on", "I've got"), and now runs before the dose rule |
+| One new pattern refused "is it safe to pay online?" | Narrowed it so it only matches health questions |
+
+**The suite now runs 266 checks with 0 failures.**
 
 ## Try the demo
 

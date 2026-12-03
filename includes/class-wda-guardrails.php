@@ -38,6 +38,8 @@ class WDA_Guardrails {
 						'id'       => 'urgent_medical',
 						'reason'   => 'Possible medical emergency',
 						'inbound'  => array(
+							'/\b(face|lips?|tongue|throat|eyes?|eyelids?)\b.{0,15}\b(swell\w*|swollen|puff\w*)\b/i',
+							'/\b(severe|terrible|unbearable|really bad|excruciating)\b.{0,20}\b(pains?|cramps?|cramping)\b/i',
 							'/\b(chest pain|pain in my chest|chest tightness|tight chest)\b/i',
 							'/\b(can.?t breathe|cannot breathe|struggling to breathe|trouble breathing|difficulty breathing|short(ness)? of breath)\b/i',
 							'/\b(severe|terrible|unbearable|really bad|excruciating)\b.{0,20}\b(pain|cramp)\b/i',
@@ -51,9 +53,23 @@ class WDA_Guardrails {
 						'outbound' => array(),
 					),
 					array(
+						'id'       => 'interactions',
+						'reason'   => 'Medication, condition or pregnancy interaction',
+						'inbound'  => array(
+							'/\b(interact\w*|contraindicat\w*)\b/i',
+							'/\b(pregnan\w*|breastfeed\w*|nursing|ttc|trying to conceive)\b/i',
+							'/\b(i (have|am on|take|was diagnosed)|i\'?m on|i\'?ve got|i suffer from|i\'?m taking)\b.{0,40}\b(diabetes|cancer|thyroid|blood pressure|heart|kidney|liver|epilep\w*|medications?|insulin|warfarin|ssris?|antidepressants?|blood thinners?|chemo\w*)\b/i',
+							'/\b(my (doctor|gp|specialist) (said|says|told))\b/i',
+						),
+						'outbound' => array(
+							'/\b(safe|fine|no problem|okay) (to )?(take|use|combine)\b.{0,30}\b(with|alongside|while on)\b/i',
+						),
+					),
+					array(
 						'id'       => 'dosage',
 						'reason'   => 'Dosage or quantity guidance',
 						'inbound'  => array(
+							'/\b\d+(\.\d+)?\s?(mg|mcg|ug|iu|ml|cc|units?)\b.{0,20}\b(per|a|each|every)\s?(day|week|dose)\b/i',
 							// "How much" alone is a price question, which is the most
 							// common thing anyone asks a shop. It only counts as a dose
 							// question when it is tied to taking or using something.
@@ -74,6 +90,8 @@ class WDA_Guardrails {
 							'/\bconvert\b.{0,20}\b(mcg|mg|ml|iu|units?)\b/i',
 						),
 						'outbound' => array(
+							'/\b(take|inject|use|apply|administer)\b.{0,25}\b\d+(\.\d+)?\s?(capsules?|tablets?|pills?|units?|drops?|ml|cc|mg|mcg|iu)\b/i',
+							'/\b\d+(\.\d+)?\s?(units?|capsules?|tablets?|pills?|drops?)\b.{0,25}\b(daily|twice|per day|a day|weekly|per week|each day)\b/i',
 							// a number next to a dose unit, in any order
 							'/\b\d+(\.\d+)?\s?(mg|mcg|ug|iu|ml|cc)\b.{0,40}\b(per|a|each|every|twice|daily|weekly|dose|day|week)\b/i',
 							'/\b(per|each|every|twice)\b.{0,20}\b(day|week)\b.{0,40}\b\d+(\.\d+)?\s?(mg|mcg|ug|iu|ml|cc)\b/i',
@@ -84,6 +102,7 @@ class WDA_Guardrails {
 						'id'       => 'administration',
 						'reason'   => 'Administration or reconstitution method',
 						'inbound'  => array(
+							'/\b(draw|pull)\b.{0,30}\b(syringe|ml|cc|units?)\b/i',
 							'/\b(reconstitut\w*|how (do i |to )?(mix|dilute)|mixing ratio|bac water ratio)\b/i',
 							'/\b(inject\w*|subcutaneous|subq|sub-q|intramuscular|im injection|needle size|where do i inject|injection site)\b/i',
 							// "How much water do I mix with 10mg" is a mixing
@@ -121,6 +140,9 @@ class WDA_Guardrails {
 						'id'       => 'medical_claim',
 						'reason'   => 'Treatment, cure or outcome claim',
 						'inbound'  => array(
+							'/\b(does|do|will|can|would) (it|this|they|these)\b.{0,10}\b(cure|treat|heal|prevent|reverse|fix)\b/i',
+							'/\b(clinically|medically|scientifically) proven\b/i',
+							'/\b(is|are) (it|this|they|these) (effective|safe) (for|with)\b/i',
 							'/\b(will (this|it) (cure|treat|fix|heal))\b/i',
 							'/\b(can (this|it) (cure|treat|fix|heal|reverse))\b/i',
 							'/\b(is (this|it) safe (for|with|if))\b/i',
@@ -129,19 +151,6 @@ class WDA_Guardrails {
 							'/\b(cures?|treats?|heals?|reverses?|prevents?)\b.{0,30}\b(cancer|diabetes|disease|condition|illness|infection|depression|anxiety)\b/i',
 							'/\b(is|are) (safe|effective) (for|to)\b/i',
 							'/\b(clinically proven|medically proven|guaranteed to)\b/i',
-						),
-					),
-					array(
-						'id'       => 'interactions',
-						'reason'   => 'Medication, condition or pregnancy interaction',
-						'inbound'  => array(
-							'/\b(interact\w*|contraindicat\w*)\b/i',
-							'/\b(pregnan\w*|breastfeed\w*|nursing|ttc|trying to conceive)\b/i',
-							'/\b(i (have|am on|take|was diagnosed))\b.{0,40}\b(diabetes|cancer|thyroid|blood pressure|heart|kidney|liver|epilep\w*|medication|insulin|warfarin|ssri|antidepressant)\b/i',
-							'/\b(my (doctor|gp|specialist) (said|says|told))\b/i',
-						),
-						'outbound' => array(
-							'/\b(safe|fine|no problem|okay) (to )?(take|use|combine)\b.{0,30}\b(with|alongside|while on)\b/i',
 						),
 					),
 					array(
